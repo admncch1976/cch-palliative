@@ -37,8 +37,8 @@ nav button{flex:1;background:none}nav button.on{background:#4fd1c5}
 #fin{padding:10px 10px 100px}#fq{border:2px solid #12355b}#pay input,#pay select,#new input,#new select{width:100%;margin:4px 0;border:2px solid #ccc}
 body[data-cat=P] header{border-bottom-color:#3a6ee8}body[data-cat=S] header{border-bottom-color:#8e44c9}
 .seg{display:flex;gap:8px;margin:8px 0}.seg button{flex:1;background:#ffffff30;color:#fff;border-bottom:5px solid transparent}
-.seg button.on{background:#fff;color:#231b2e}.seg button[data-c=P].on{border-color:#3a6ee8}.seg button[data-c=S].on{border-color:#8e44c9}
-#ng{display:none}
+.seg button.on{background:#fff;color:#231b2e}.seg button[data-c=P].on{border-color:#3a6ee8}.seg button[data-c=S].on{border-color:#8e44c9}.seg button[data-c=all].on{border-color:#4fd1c5}
+.fab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;background:#4fd1c5;color:#231b2e;border-radius:999px;padding:14px 20px;font-size:1rem;box-shadow:0 4px 14px #0006}
 [hidden]{display:none!important}
 .card{display:block;width:100%;text-align:left;background:#fff;color:inherit;margin:8px 0;border-left:8px solid #3a6ee8;font-weight:400}
 .card.S{border-left-color:#8e44c9}
@@ -60,7 +60,7 @@ dialog .go{background:#17834a;color:#fff;font-size:1.15rem}
 <header><div class="wrap">
   <div class="row"><img src="/favicon.svg" width="30" height="30" alt=""><h1 data-t="title"></h1>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="out">⎋</button></div>
-  <div class="seg" id="seg"><button data-c="P">Palliative</button><button data-c="S">Specially Abled</button></div>
+  <div class="seg" id="seg"><button data-c="all" data-t="all">All</button><button data-c="P">Palliative</button><button data-c="S">Specially Abled</button></div>
   <input id="q" type="search" autocomplete="off">
   <div class="row chips" id="chips">
     <button data-f="all" class="on" data-t="all"></button><button data-f="wait" data-t="wait"></button><button data-f="done" data-t="done"></button>
@@ -81,6 +81,7 @@ dialog .go{background:#17834a;color:#fff;font-size:1.15rem}
   <input id="pcost" type="number" inputmode="decimal" min="0"><select id="pstat"></select>
   <button class="full go" id="psave"></button><button class="full" id="pclose" data-t="close"></button>
 </dialog>
+<button class="fab" id="fab">➕ <span data-t="add"></span></button>
 <nav><button id="tabList" class="on" data-t="find"></button><button id="tabCount" data-t="cnt"></button><button id="tabFin"></button></nav>
 <dialog id="new">
   <h3 data-t="add"></h3>
@@ -125,7 +126,7 @@ const TEXT = {
 const $ = id => document.getElementById(id);
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } };
 let lang = store('lang') || 'en', pin = store('pin'), by = store('by');
-let people = [], rev = '', frev = '', cat = store('cat') === 'S' ? 'S' : 'P', filter = 'all', cur = null, rel = 0, busy = false, version = 0, loading = false;
+let people = [], rev = '', frev = '', cat = ['P', 'S', 'all'].includes(store('cat')) ? store('cat') : 'P', filter = 'all', cur = null, rel = 0, busy = false, version = 0, loading = false;
 const t = k => TEXT[lang][KEYS.indexOf(k)];
 
 async function call(body) {
@@ -156,7 +157,7 @@ function render() {
   const starts = (text, w) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w));
   const first = p => words.length && p.name.toLowerCase().startsWith(words[0]) ? 0 : 1;
   const shown = people.filter(p =>
-    p.g === cat && (filter === 'all' || (filter === 'wait' && !p.arrived) || (filter === 'done' && p.arrived)) &&
+    (cat === 'all' || p.g === cat) && (filter === 'all' || (filter === 'wait' && !p.arrived) || (filter === 'done' && p.arrived)) &&
     words.every(w => starts(p.name + ' ' + p.village, w))
   ).sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name));
   $('list').replaceChildren(...shown.map(p => {
@@ -171,9 +172,6 @@ function render() {
     return b;
   }));
   if (!shown.length) $('list').textContent = t('none');
-  const more = document.createElement('button');
-  more.className = 'add'; more.textContent = '➕ ' + t('add'); more.onclick = openNew;
-  $('list').append(more);
 }
 
 async function load() {
@@ -221,7 +219,7 @@ let rid = '';
 function openNew() {
   rid = Math.random().toString(36).slice(2, 10);
   ['ng', 'na', 'ns', 'nv', 'np', 'nr'].forEach(i => $(i).value = '');
-  $('ng').value = cat; document.querySelector('#new h3').textContent = t('add') + ': ' + SHEET[cat];
+  $('ng').value = cat === 'all' ? '' : cat;
   $('nn').value = $('q').value.trim();
   $('new').showModal();
 }
@@ -239,6 +237,7 @@ async function addNew(force) {
     else {
       people = people.filter(p => p.id !== d.patient.id).concat(d.patient);
       $('new').close(); $('q').value = ''; render();
+      if (cat !== 'all' && d.patient.g !== cat) setCat(d.patient.g);
       $('status').textContent = '✅ ' + t('saved') + ': ' + d.patient.name;
     }
   } catch (e) { alert(t('fail')); }
@@ -257,6 +256,7 @@ function view(name) {
   page = name;
   $('list').hidden = $('q').hidden = $('chips').hidden = name !== 'list';
   $('count').hidden = name !== 'count';
+  $('fab').hidden = name !== 'list';
   $('fin').hidden = name !== 'fin';
   for (const [id, n] of [['tabList', 'list'], ['tabCount', 'count'], ['tabFin', 'fin']]) $(id).classList.toggle('on', n === name);
   if (name === 'fin') loadFin();
@@ -272,13 +272,13 @@ async function loadFin(force) {
 }
 
 function drawFin() {
-  const L = F[lang], total = s => rows.filter(p => p.g === cat && p.status === s).reduce((n, p) => n + p.cost, 0);
+  const L = F[lang], total = s => rows.filter(p => (cat === 'all' || p.g === cat) && p.status === s).reduce((n, p) => n + p.cost, 0);
   $('tabFin').textContent = L[0];
   $('lh').textContent = '🔒 ' + L[0] + ': ' + t('pin');
   $('fq').placeholder = '🔍 ' + t('search');
-  $('sum').textContent = SHEET[cat] + ' | ' + L[1] + ': ₹' + total('Reimbursed') + ' | ' + L[2] + ': ₹' + total('Pending');
+  $('sum').textContent = (SHEET[cat] || t('all')) + ' | ' + L[1] + ': ₹' + total('Reimbursed') + ' | ' + L[2] + ': ₹' + total('Pending');
   const q = $('fq').value.trim().toLowerCase();
-  $('flist').replaceChildren(...rows.filter(p => p.g === cat && (' ' + p.name.toLowerCase()).includes(' ' + q)).map(p => {
+  $('flist').replaceChildren(...rows.filter(p => (cat === 'all' || p.g === cat) && (' ' + p.name.toLowerCase()).includes(' ' + q)).map(p => {
     const b = document.createElement('button');
     b.className = 'card ' + p.g + (p.status === 'Reimbursed' ? ' done' : '');
     b.textContent = p.name + ', ' + p.village + ' (' + SHEET[p.g] + ')' + (p.status ? ' | ₹' + p.cost + ' ' + p.status : '');
@@ -322,6 +322,7 @@ $('tabCount').onclick = () => view('count');
 $('tabFin').onclick = () => finOk ? view('fin') : $('login').showModal();
 $('ph').onclick = e => { if (e.target.tagName !== 'A') showPhone(); };
 $('nsave').onclick = () => addNew(false);
+$('fab').onclick = openNew;
 $('nclose').onclick = () => $('new').close();
 
 async function save(arrived) {
