@@ -78,7 +78,7 @@ dialog .go{background:#17834a;color:#fff;font-size:1.15rem}
 </section>
 <dialog id="pay">
   <h3 id="pn"></h3>
-  <input id="pfrom" maxlength="60"><select id="pmode"></select>
+  <label id="lf"></label><input id="pfrom" maxlength="60"><label id="lk"></label><input id="pkm" type="number" inputmode="decimal" min="0" max="2000"><select id="pmode"></select>
   <label id="lc"></label><input id="pcost" type="number" inputmode="decimal" min="0"><label id="lp"></label><input id="ppaid" type="number" inputmode="decimal" min="0"><select id="pstat"></select>
   <small id="pby"></small>
   <button class="full go" id="psave"></button><button class="full" id="pclose" data-t="close"></button>
@@ -264,9 +264,9 @@ async function addNew(force) {
 }
 
 const F = {
-  en: ['Finance','Reimbursed','Pending','Coming from (village / place)','Mode of transport','Transport charges ₹','Status','Save','Not applicable','Auto','Private vehicle','Bus','Force','Reimbursed amount ₹','Reimbursed by','Charges','Balance','Good morning','Good afternoon','Good evening','Reimbursed by you'],
-  hi: ['वित्त','भुगतान हुआ','बाकी','कहाँ से आए (गाँव / स्थान)','यात्रा का साधन','यात्रा खर्च ₹','स्थिति','सहेजें','लागू नहीं','ऑटो','निजी वाहन','बस','फ़ोर्स','प्रतिपूर्ति राशि ₹','भुगतान किसने किया','खर्च','शेष','शुभ प्रभात','शुभ दोपहर','शुभ संध्या','आपने चुकाया'],
-  mr: ['वित्त','पैसे दिले','बाकी','कुठून आले (गाव / ठिकाण)','प्रवासाचे साधन','प्रवास खर्च ₹','स्थिती','जतन करा','लागू नाही','ऑटो','खाजगी वाहन','बस','फोर्स','परतफेड रक्कम ₹','कोणी दिले','खर्च','शिल्लक','शुभ प्रभात','शुभ दुपार','शुभ संध्याकाळ','तुम्ही दिले']
+  en: ['Admin','Reimbursed','Pending','Coming from (village / place)','Mode of transport','Transport charges ₹','Status','Save','Not applicable','Auto','Private vehicle','Bus','Force','Reimbursed amount ₹','Reimbursed by','Charges','Balance','Good morning','Good afternoon','Good evening','Reimbursed by you','Distance from Chinchpada (km)'],
+  hi: ['एडमिन','भुगतान हुआ','बाकी','कहाँ से आए (गाँव / स्थान)','यात्रा का साधन','यात्रा खर्च ₹','स्थिति','सहेजें','लागू नहीं','ऑटो','निजी वाहन','बस','फ़ोर्स','प्रतिपूर्ति राशि ₹','भुगतान किसने किया','खर्च','शेष','शुभ प्रभात','शुभ दोपहर','शुभ संध्या','आपने चुकाया','चिंचपाडा से दूरी (कि.मी.)'],
+  mr: ['ॲडमिन','पैसे दिले','बाकी','कुठून आले (गाव / ठिकाण)','प्रवासाचे साधन','प्रवास खर्च ₹','स्थिती','जतन करा','लागू नाही','ऑटो','खाजगी वाहन','बस','फोर्स','परतफेड रक्कम ₹','कोणी दिले','खर्च','शिल्लक','शुभ प्रभात','शुभ दुपार','शुभ संध्याकाळ','तुम्ही दिले','चिंचपाडा पासून अंतर (कि.मी.)']
 };
 let me = store('fname'), page = 'list', rows = [], payee = null, finOk = false;
 
@@ -303,7 +303,7 @@ function drawFin() {
   $('flist').replaceChildren(...rows.filter(p => (cat === 'all' || p.g === cat) && (' ' + p.name.toLowerCase()).includes(' ' + q)).map(p => {
     const b = document.createElement('button');
     b.className = 'card ' + p.g + (p.status === 'Reimbursed' ? ' done' : '');
-    b.textContent = p.name + ', ' + p.village + ' (' + SHEET[p.g] + ')' + (p.status ? '\n₹' + p.cost + ' → ₹' + p.paid + ' ' + p.status + (p.paidBy ? ' · ' + p.paidBy : '') : '');
+    b.textContent = p.name + ', ' + p.village + ' (' + SHEET[p.g] + ')' + (p.status ? '\n₹' + p.cost + ' → ₹' + p.paid + ' ' + p.status + (p.paidBy ? ' · ' + p.paidBy : '') + (p.km ? ' · ' + p.km + ' km' : '') : '');
     b.onclick = () => openPay(p);
     return b;
   }));
@@ -316,15 +316,15 @@ function openPay(p) {
   const opts = (el, head, list) => el.replaceChildren(new Option(head, ''), ...list.map(([v, x]) => new Option(x, v)));
   opts($('pmode'), L[4], [['Auto', L[9]], ['PvtVehicle', L[10]], ['Bus', L[11]], ['Force', L[12]]]);
   opts($('pstat'), L[6], [['Pending', L[2]], ['Reimbursed', L[1]], ['Not Applicable', L[8]]]);
-  $('pfrom').placeholder = L[3]; $('lc').textContent = L[5]; $('lp').textContent = L[13]; $('pby').textContent = p.paidBy ? L[14] + ': ' + p.paidBy : ''; $('psave').textContent = L[7];
+  $('pfrom').placeholder = L[3]; $('lf').textContent = '📍 ' + L[3]; $('lk').textContent = '🛣️ ' + L[21]; $('pkm').value = p.km || ''; $('lc').textContent = L[5]; $('lp').textContent = L[13]; $('pby').textContent = p.paidBy ? L[14] + ': ' + p.paidBy : ''; $('psave').textContent = L[7];
   $('pfrom').value = p.from || p.village; $('pmode').value = p.mode;
   $('pcost').value = p.cost || ''; $('ppaid').value = p.paid || ''; $('pstat').value = p.status;
   $('pay').showModal();
 }
 
 $('psave').onclick = async () => {
-  const body = { action: 'pay', id: payee.id, from: $('pfrom').value.trim(), mode: $('pmode').value, cost: Number($('pcost').value), paid: Number($('ppaid').value || 0), wasPaid: payee.paid, status: $('pstat').value, wasCost: payee.cost, wasStatus: payee.status };
-  if (!body.from || !body.mode || !body.status || $('pcost').value === '') return alert(F[lang].slice(3, 7).join(', '));
+  const body = { action: 'pay', id: payee.id, from: $('pfrom').value.trim(), mode: $('pmode').value, km: Number($('pkm').value), cost: Number($('pcost').value), paid: Number($('ppaid').value || 0), wasPaid: payee.paid, status: $('pstat').value, wasCost: payee.cost, wasStatus: payee.status };
+  if (!body.from || !body.mode || !body.status || $('pcost').value === '' || $('pkm').value === '') return alert([...F[lang].slice(3, 7), F[lang][21]].join(', '));
   $('psave').disabled = true;
   try {
     const d = await call(body);
@@ -413,7 +413,7 @@ setCat(cat);
 setInterval(() => { if (page === 'fin' && pin && !document.hidden) loadFin(); }, 15000);
 setFin(!!pin);
 load();
-if (location.hash === '#finance') $('tabFin').click();
+if (['#finance', '#admin'].includes(location.hash)) $('tabFin').click();
 (function poll() { setTimeout(() => { load(); poll(); }, 5000 + Math.random() * 3000); })();
 </script>
 </body>
