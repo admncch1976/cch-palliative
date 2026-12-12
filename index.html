@@ -39,6 +39,10 @@ body[data-cat=P] header{border-bottom-color:#3a6ee8}body[data-cat=S] header{bord
 .seg{display:flex;gap:8px;margin:8px 0}.seg button{flex:1;background:#ffffff30;color:#fff;border-bottom:5px solid transparent}
 .seg button.on{background:#fff;color:#231b2e}.seg button[data-c=P].on{border-color:#3a6ee8}.seg button[data-c=S].on{border-color:#8e44c9}.seg button[data-c=all].on{border-color:#4fd1c5}
 .fab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;background:#4fd1c5;color:#231b2e;border-radius:999px;padding:14px 20px;font-size:1rem;box-shadow:0 4px 14px #0006}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.trio b{font-size:2.1rem}.trio span{font-size:.8rem}
+.big.all{border-color:#17834a}
+.card{white-space:pre-line}
+#pay label{display:block;font-size:.8rem;margin-top:6px}
 [hidden]{display:none!important}
 .card{display:block;width:100%;text-align:left;background:#fff;color:inherit;margin:8px 0;border-left:8px solid #3a6ee8;font-weight:400}
 .card.S{border-left-color:#8e44c9}
@@ -68,17 +72,15 @@ dialog .go{background:#17834a;color:#fff;font-size:1.15rem}
 </div></header>
 <div id="status" role="status"></div>
 <main class="wrap" id="list"></main>
-<section class="wrap" id="count" hidden>
-  <div class="big"><h2>Palliative</h2><b id="cP">–</b><span data-t="reg"></span></div>
-  <div class="big S"><h2>Specially Abled</h2><b id="cS">–</b><span data-t="reg"></span></div>
-</section>
+<section class="wrap" id="count" hidden></section>
 <section class="wrap" id="fin" hidden>
-  <input id="fq" class="full" type="search"><div class="big"><span id="sum"></span></div><div id="flist"></div>
+  <h3 id="hi"></h3><input id="fq" class="full" type="search"><div class="big"><span id="sum"></span></div><div id="flist"></div>
 </section>
 <dialog id="pay">
   <h3 id="pn"></h3>
   <input id="pfrom" maxlength="60"><select id="pmode"></select>
-  <input id="pcost" type="number" inputmode="decimal" min="0"><select id="pstat"></select>
+  <label id="lc"></label><input id="pcost" type="number" inputmode="decimal" min="0"><label id="lp"></label><input id="ppaid" type="number" inputmode="decimal" min="0"><select id="pstat"></select>
+  <small id="pby"></small>
   <button class="full go" id="psave"></button><button class="full" id="pclose" data-t="close"></button>
 </dialog>
 <button class="fab" id="fab">➕ <span data-t="add"></span></button>
@@ -91,7 +93,8 @@ dialog .go{background:#17834a;color:#fff;font-size:1.15rem}
   <select id="ns"></select>
   <input id="nv" data-ph="village" maxlength="60">
   <input id="np" data-ph="phone" type="tel" maxlength="12">
-  <input id="nr" data-ph="howmany" type="number" inputmode="numeric" min="0" max="9">
+  <p data-t="howmany"></p>
+  <div class="row step"><button id="nminus">−</button><b id="nnum">0</b><button id="nplus">+</button></div>
   <button class="full go" id="nsave" data-t="addgo"></button>
   <button class="full" id="nclose" data-t="close"></button>
 </dialog>
@@ -150,9 +153,23 @@ function translate() {
 
 const info = p => [p.age && t('age') + ' ' + p.age, p.gender && t(/^f/i.test(p.gender) ? 'female' : 'male'), p.village, p.mrn && 'MRN ' + p.mrn].filter(Boolean).join(', ');
 
+function drawCount() {
+  const box = (title, list, cls) => {
+    const d = document.createElement('div'), h = document.createElement('h2'), row = document.createElement('div');
+    const here = list.filter(p => p.arrived), r = here.reduce((n, p) => n + p.rel, 0);
+    d.className = 'big ' + cls; h.textContent = title; row.className = 'trio';
+    for (const [n, label] of [[here.length, t('patients') + ' ✅'], [r, t('relatives')], [here.length + r, t('total')]]) {
+      const c = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+      b.textContent = n; s.textContent = label; c.append(b, s); row.append(c);
+    }
+    d.append(h, row); return d;
+  };
+  $('count').replaceChildren(box(t('done'), people, 'all'), ...Object.entries(SHEET).map(([g, n]) => box(n, people.filter(p => p.g === g), g)));
+}
+
 function render() {
   if (!people.length) return;
-  for (const g in SHEET) $('c' + g).textContent = people.filter(p => p.g === g && p.arrived).length;
+  drawCount();
   const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
   const starts = (text, w) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w));
   const first = p => words.length && p.name.toLowerCase().startsWith(words[0]) ? 0 : 1;
@@ -215,17 +232,18 @@ async function showPhone() {
   } catch (e) { $('ph').textContent = t('showph'); $('ph').disabled = false; }
 }
 
-let rid = '';
+let rid = '', nrel = 0;
 function openNew() {
   rid = Math.random().toString(36).slice(2, 10);
-  ['ng', 'na', 'ns', 'nv', 'np', 'nr'].forEach(i => $(i).value = '');
+  ['ng', 'na', 'ns', 'nv', 'np'].forEach(i => $(i).value = '');
+  nrel = 0; $('nnum').textContent = 0;
   $('ng').value = cat === 'all' ? '' : cat;
   $('nn').value = $('q').value.trim();
   $('new').showModal();
 }
 
 async function addNew(force) {
-  const body = { action: 'add', rid, by, force, g: $('ng').value, name: $('nn').value.trim(), age: $('na').value, gender: $('ns').value, village: $('nv').value.trim(), phone: $('np').value, rel: $('nr').value };
+  const body = { action: 'add', rid, by, force, g: $('ng').value, name: $('nn').value.trim(), age: $('na').value, gender: $('ns').value, village: $('nv').value.trim(), phone: $('np').value, rel: nrel };
   if (!body.g || !body.name || !body.village) return alert(t('missing'));
   if (busy) return;
   busy = true; version++; $('nsave').disabled = true;
@@ -246,11 +264,11 @@ async function addNew(force) {
 }
 
 const F = {
-  en: ['Finance','Reimbursed','Pending','Coming from (village / place)','Mode of transport','Amount ₹','Status','Save','Not applicable','Auto','Private vehicle','Bus','Force'],
-  hi: ['वित्त','भुगतान हुआ','बाकी','कहाँ से आए (गाँव / स्थान)','यात्रा का साधन','राशि ₹','स्थिति','सहेजें','लागू नहीं','ऑटो','निजी वाहन','बस','फ़ोर्स'],
-  mr: ['वित्त','पैसे दिले','बाकी','कुठून आले (गाव / ठिकाण)','प्रवासाचे साधन','रक्कम ₹','स्थिती','जतन करा','लागू नाही','ऑटो','खाजगी वाहन','बस','फोर्स']
+  en: ['Finance','Reimbursed','Pending','Coming from (village / place)','Mode of transport','Transport charges ₹','Status','Save','Not applicable','Auto','Private vehicle','Bus','Force','Reimbursed amount ₹','Reimbursed by','Charges','Balance','Good morning','Good afternoon','Good evening','Reimbursed by you'],
+  hi: ['वित्त','भुगतान हुआ','बाकी','कहाँ से आए (गाँव / स्थान)','यात्रा का साधन','यात्रा खर्च ₹','स्थिति','सहेजें','लागू नहीं','ऑटो','निजी वाहन','बस','फ़ोर्स','प्रतिपूर्ति राशि ₹','भुगतान किसने किया','खर्च','शेष','शुभ प्रभात','शुभ दोपहर','शुभ संध्या','आपने चुकाया'],
+  mr: ['वित्त','पैसे दिले','बाकी','कुठून आले (गाव / ठिकाण)','प्रवासाचे साधन','प्रवास खर्च ₹','स्थिती','जतन करा','लागू नाही','ऑटो','खाजगी वाहन','बस','फोर्स','परतफेड रक्कम ₹','कोणी दिले','खर्च','शिल्लक','शुभ प्रभात','शुभ दुपार','शुभ संध्याकाळ','तुम्ही दिले']
 };
-let page = 'list', rows = [], payee = null, finOk = false;
+let me = store('fname'), page = 'list', rows = [], payee = null, finOk = false;
 
 function view(name) {
   page = name;
@@ -267,21 +285,25 @@ async function loadFin(force) {
     const d = await call({ action: 'finsync', since: force ? '' : frev });
     if (d.error === 'pin' || d.error === 'role') { setFin(false); pin = ''; store('pin', ''); view('list'); $('login').showModal(); return; }
     if (d.error) throw new Error(d.error);
+    if (d.me) { me = d.me; store('fname', me); }
     if (d.rows) { rows = d.rows; frev = d.rev; drawFin(); }
   } catch (e) { $('status').textContent = '🔴 ' + t('offline'); }
 }
 
 function drawFin() {
-  const L = F[lang], total = s => rows.filter(p => (cat === 'all' || p.g === cat) && p.status === s).reduce((n, p) => n + p.cost, 0);
+  const L = F[lang], sel = rows.filter(p => cat === 'all' || p.g === cat), due = sel.filter(p => p.status !== 'Not Applicable');
+  const charges = due.reduce((n, p) => n + p.cost, 0), paid = due.reduce((n, p) => n + p.paid, 0);
   $('tabFin').textContent = L[0];
+  const hr = new Date().getHours(), mine = rows.filter(p => me && p.paidBy === me);
+  $('hi').textContent = me ? '👋 ' + L[hr < 12 ? 17 : hr < 17 ? 18 : 19] + ', ' + me + ' | ' + L[20] + ' ₹' + mine.reduce((n, p) => n + p.paid, 0) + ' (' + mine.filter(p => p.paid > 0).length + ')' : '';
   $('lh').textContent = '🔒 ' + L[0] + ': ' + t('pin');
   $('fq').placeholder = '🔍 ' + t('search');
-  $('sum').textContent = (SHEET[cat] || t('all')) + ' | ' + L[1] + ': ₹' + total('Reimbursed') + ' | ' + L[2] + ': ₹' + total('Pending');
+  $('sum').textContent = (SHEET[cat] || t('all')) + ' | ' + sel.length + ' ' + t('done') + ' | ' + L[15] + ' ₹' + charges + ' | ' + L[1] + ' ₹' + paid + ' | ' + L[16] + ' ₹' + (charges - paid);
   const q = $('fq').value.trim().toLowerCase();
   $('flist').replaceChildren(...rows.filter(p => (cat === 'all' || p.g === cat) && (' ' + p.name.toLowerCase()).includes(' ' + q)).map(p => {
     const b = document.createElement('button');
     b.className = 'card ' + p.g + (p.status === 'Reimbursed' ? ' done' : '');
-    b.textContent = p.name + ', ' + p.village + ' (' + SHEET[p.g] + ')' + (p.status ? ' | ₹' + p.cost + ' ' + p.status : '');
+    b.textContent = p.name + ', ' + p.village + ' (' + SHEET[p.g] + ')' + (p.status ? '\n₹' + p.cost + ' → ₹' + p.paid + ' ' + p.status + (p.paidBy ? ' · ' + p.paidBy : '') : '');
     b.onclick = () => openPay(p);
     return b;
   }));
@@ -294,14 +316,14 @@ function openPay(p) {
   const opts = (el, head, list) => el.replaceChildren(new Option(head, ''), ...list.map(([v, x]) => new Option(x, v)));
   opts($('pmode'), L[4], [['Auto', L[9]], ['PvtVehicle', L[10]], ['Bus', L[11]], ['Force', L[12]]]);
   opts($('pstat'), L[6], [['Pending', L[2]], ['Reimbursed', L[1]], ['Not Applicable', L[8]]]);
-  $('pfrom').placeholder = L[3]; $('pcost').placeholder = L[5]; $('psave').textContent = L[7];
+  $('pfrom').placeholder = L[3]; $('lc').textContent = L[5]; $('lp').textContent = L[13]; $('pby').textContent = p.paidBy ? L[14] + ': ' + p.paidBy : ''; $('psave').textContent = L[7];
   $('pfrom').value = p.from || p.village; $('pmode').value = p.mode;
-  $('pcost').value = p.status ? p.cost : ''; $('pstat').value = p.status;
+  $('pcost').value = p.cost || ''; $('ppaid').value = p.paid || ''; $('pstat').value = p.status;
   $('pay').showModal();
 }
 
 $('psave').onclick = async () => {
-  const body = { action: 'pay', id: payee.id, from: $('pfrom').value.trim(), mode: $('pmode').value, cost: Number($('pcost').value), status: $('pstat').value, wasCost: payee.cost, wasStatus: payee.status };
+  const body = { action: 'pay', id: payee.id, from: $('pfrom').value.trim(), mode: $('pmode').value, cost: Number($('pcost').value), paid: Number($('ppaid').value || 0), wasPaid: payee.paid, status: $('pstat').value, wasCost: payee.cost, wasStatus: payee.status };
   if (!body.from || !body.mode || !body.status || $('pcost').value === '') return alert(F[lang].slice(3, 7).join(', '));
   $('psave').disabled = true;
   try {
@@ -313,16 +335,20 @@ $('psave').onclick = async () => {
   } catch (e) { alert(t('fail')); }
   $('psave').disabled = false;
 };
+$('ppaid').oninput = () => { if (Number($('ppaid').value) > 0 && ['', 'Pending'].includes($('pstat').value)) $('pstat').value = 'Reimbursed'; };
 $('pclose').onclick = () => $('pay').close();
 $('fq').oninput = drawFin;
 $('lang').addEventListener('change', () => drawFin());
-$('out').onclick = () => { store('pin', ''); location.reload(); };
+$('out').onclick = () => { store('pin', ''); store('fname', ''); location.reload(); };
 $('tabList').onclick = () => view('list');
 $('tabCount').onclick = () => view('count');
 $('tabFin').onclick = () => finOk ? view('fin') : $('login').showModal();
 $('ph').onclick = e => { if (e.target.tagName !== 'A') showPhone(); };
 $('nsave').onclick = () => addNew(false);
 $('fab').onclick = openNew;
+const nstep = d => { nrel = Math.max(0, Math.min(9, nrel + d)); $('nnum').textContent = nrel; };
+$('nminus').onclick = () => nstep(-1);
+$('nplus').onclick = () => nstep(1);
 $('nclose').onclick = () => $('new').close();
 
 async function save(arrived) {
@@ -367,7 +393,7 @@ $('enter').onclick = async () => {
   try {
     const d = await call({ action: 'login' });
     if (!d.ok) { pin = ''; alert(t('badpin')); }
-    else { store('pin', pin); setFin(true); $('login').close(); $('pin').value = ''; view('fin'); }
+    else { me = d.name || ''; store('fname', me); store('pin', pin); setFin(true); $('login').close(); $('pin').value = ''; view('fin'); }
   } catch (e) { pin = ''; alert(t('fail')); }
   $('enter').disabled = false;
 };
