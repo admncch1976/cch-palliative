@@ -34,7 +34,7 @@ nav button{flex:1;background:none}nav button.on{background:#4fd1c5}
 .big{background:#fff;border-radius:16px;padding:18px;margin:12px 0;text-align:center;border-top:8px solid #3a6ee8}
 .big.S{border-color:#8e44c9}.big b{display:block;font-size:3rem;color:#17834a}
 .add{width:100%;background:#4fd1c5;margin-top:10px}
-#fin{padding:10px 10px 100px}#fq{border:2px solid #12355b}#pay input,#pay select,#new input,#new select{width:100%;margin:4px 0;border:2px solid #ccc}
+#fin{padding:10px 10px 100px}#fq{border:2px solid #12355b}#pay input,#pay select,#new input,#new select,#alloc input{width:100%;margin:4px 0;border:2px solid #ccc}
 body[data-cat=P] header{border-bottom-color:#3a6ee8}body[data-cat=S] header{border-bottom-color:#8e44c9}
 .seg{display:flex;gap:8px;margin:8px 0}.seg button{flex:1;background:#ffffff30;color:#fff;border-bottom:5px solid transparent}
 .seg button.on{background:#fff;color:#231b2e}.seg button[data-c=P].on{border-color:#3a6ee8}.seg button[data-c=S].on{border-color:#8e44c9}.seg button[data-c=all].on{border-color:#4fd1c5}
@@ -43,6 +43,18 @@ body[data-cat=P] header{border-bottom-color:#3a6ee8}body[data-cat=S] header{bord
 .big.all{border-color:#17834a}
 .card{white-space:pre-line}
 #pay label{display:block;font-size:.8rem;margin-top:6px}
+dialog{max-height:92vh;overflow:auto}
+#pay textarea{width:100%;border:2px solid #ccc;border-radius:10px;padding:10px;font:inherit}
+#pdel{background:#ffe3e3;color:#a4133c}
+.wallet,.wrow{background:#fff;border-radius:12px;padding:10px;margin:8px 0;border-left:6px solid #17834a}
+.low{border-left-color:#d62828!important;background:#fff0f0!important}
+.lowmsg{color:#d62828;font-weight:700;margin:-4px 0 8px}
+.wrow{display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:.85rem}
+.wrow button{background:#4fd1c5;white-space:nowrap}
+#alloc label{display:block;font-size:.8rem;margin-top:6px}#alloc .add2{background:#17834a;color:#fff}#alloc .take{background:#ffe3e3;color:#a4133c}
+#logf{display:flex;gap:6px;overflow-x:auto;margin:8px 0}#logf button{background:#eee;padding:6px 12px;white-space:nowrap}#logf button.on{background:#4fd1c5}
+#logl b{display:block}#logl .DELETE b{color:#a4133c}#logl .ADD b{color:#17834a}#logl .EDIT b{color:#b26a00}#logl .MONEY b{color:#12355b}
+#logl div{white-space:pre-line;font-size:.8rem;border-bottom:1px solid #ddd;padding:6px 0}
 [hidden]{display:none!important}
 .card{display:block;width:100%;text-align:left;background:#fff;color:inherit;margin:8px 0;border-left:8px solid #3a6ee8;font-weight:400}
 .card.S{border-left-color:#8e44c9}
@@ -74,15 +86,29 @@ dialog .go{background:#17834a;color:#fff;font-size:1.15rem}
 <main class="wrap" id="list"></main>
 <section class="wrap" id="count" hidden></section>
 <section class="wrap" id="fin" hidden>
-  <h3 id="hi"></h3><input id="fq" class="full" type="search"><div class="big"><span id="sum"></span></div><div id="flist"></div>
+  <h3 id="hi"></h3><input id="fq" class="full" type="search"><div id="wal"></div><div class="big"><span id="sum"></span></div><div id="flist"></div>
 </section>
 <dialog id="pay">
-  <h3 id="pn"></h3>
-  <label id="lf"></label><input id="pfrom" maxlength="60"><label id="lk"></label><input id="pkm" type="number" inputmode="decimal" min="0" max="2000"><select id="pmode"></select>
-  <label id="lc"></label><input id="pcost" type="number" inputmode="decimal" min="0"><label id="lp"></label><input id="ppaid" type="number" inputmode="decimal" min="0"><select id="pstat"></select>
+  <h3 id="pn"></h3><small id="plock"></small>
+  <label id="lf"></label><input id="pfrom" maxlength="60">
+  <label id="lk"></label><input id="pkm" type="number" inputmode="decimal" min="0" max="2000">
+  <select id="pmode"></select>
+  <label id="lm"></label>
+  <div class="row step"><button id="mminus">−</button><b id="mnum">1</b><button id="mplus">+</button></div>
+  <label id="lp"></label><input id="ppaid" type="number" inputmode="decimal" min="0">
+  <label id="lc"></label><input id="pcost" type="number" inputmode="decimal" min="0">
+  <select id="pstat"></select>
+  <label id="lr"></label><textarea id="prem" maxlength="300" rows="3"></textarea>
   <small id="pby"></small>
-  <button class="full go" id="psave"></button><button class="full" id="pclose" data-t="close"></button>
+  <button class="full go" id="psave"></button><button class="full" id="pdel"></button><button class="full" id="pclose" data-t="close"></button>
 </dialog>
+<dialog id="alloc">
+  <h3 id="ah"></h3>
+  <label id="aal"></label><input id="aamt" type="number" inputmode="decimal" min="0">
+  <label id="anl"></label><input id="anote" maxlength="120">
+  <button class="full go" id="aadd"></button><button class="full take" id="atake"></button><button class="full" id="aclose" data-t="close"></button>
+</dialog>
+<dialog id="logd"><h3 id="logh"></h3><div id="logf"></div><div id="logl"></div><button class="full" id="logc" data-t="close"></button></dialog>
 <button class="fab" id="fab">➕ <span data-t="add"></span></button>
 <nav><button id="tabList" class="on" data-t="find"></button><button id="tabCount" data-t="cnt"></button><button id="tabFin"></button></nav>
 <dialog id="new">
@@ -264,9 +290,9 @@ async function addNew(force) {
 }
 
 const F = {
-  en: ['Admin','Reimbursed','Pending','Coming from (village / place)','Mode of transport','Transport charges ₹','Status','Save','Not applicable','Auto','Private vehicle','Bus','Force','Reimbursed amount ₹','Reimbursed by','Charges','Balance','Good morning','Good afternoon','Good evening','Reimbursed by you','Distance from Chinchpada (km)'],
-  hi: ['एडमिन','भुगतान हुआ','बाकी','कहाँ से आए (गाँव / स्थान)','यात्रा का साधन','यात्रा खर्च ₹','स्थिति','सहेजें','लागू नहीं','ऑटो','निजी वाहन','बस','फ़ोर्स','प्रतिपूर्ति राशि ₹','भुगतान किसने किया','खर्च','शेष','शुभ प्रभात','शुभ दोपहर','शुभ संध्या','आपने चुकाया','चिंचपाडा से दूरी (कि.मी.)'],
-  mr: ['ॲडमिन','पैसे दिले','बाकी','कुठून आले (गाव / ठिकाण)','प्रवासाचे साधन','प्रवास खर्च ₹','स्थिती','जतन करा','लागू नाही','ऑटो','खाजगी वाहन','बस','फोर्स','परतफेड रक्कम ₹','कोणी दिले','खर्च','शिल्लक','शुभ प्रभात','शुभ दुपार','शुभ संध्याकाळ','तुम्ही दिले','चिंचपाडा पासून अंतर (कि.मी.)']
+  en: ['Admin','Reimbursed','Pending','Coming from (village / place)','Mode of transport','Transport charges ₹','Status','Save','Not applicable','Auto','Private vehicle','Bus','Force','Reimbursed amount ₹','Reimbursed by','Charges','Balance','Good morning','Good afternoon','Good evening','Reimbursed by you','Distance from Chinchpada (km)','How many members is this reimbursement for?','Remarks','If one person settles for a group, write the other members’ names here','Wallet','Allocated','⚠ Balance is low. Ask Admin for more money.','Only Admin can edit','Delete','Reason for deleting?','Add money','Amount to add (₹). Use a minus sign to take back','Note (optional)','Log','Not enough in the wallet. Ask Admin to add money.','optional','Take back','Remarks needed: write the names of the other members who came with this person','Amount (₹)','Added','Edited','Deleted','Money','Members'],
+  hi: ['एडमिन','भुगतान हुआ','बाकी','कहाँ से आए (गाँव / स्थान)','यात्रा का साधन','यात्रा खर्च ₹','स्थिति','सहेजें','लागू नहीं','ऑटो','निजी वाहन','बस','फ़ोर्स','प्रतिपूर्ति राशि ₹','भुगतान किसने किया','खर्च','शेष','शुभ प्रभात','शुभ दोपहर','शुभ संध्या','आपने चुकाया','चिंचपाडा से दूरी (कि.मी.)','इस भुगतान में कितने सदस्य शामिल हैं?','टिप्पणी','अगर एक व्यक्ति पूरे समूह के लिए लेता है, तो बाकी सदस्यों के नाम यहाँ लिखें','वॉलेट','आवंटित','⚠ बैलेंस कम है। एडमिन से और राशि माँगें।','केवल एडमिन बदलाव कर सकता है','हटाएँ','हटाने का कारण?','राशि जोड़ें','जोड़ने की राशि (₹)। वापस लेने के लिए माइनस लगाएँ','नोट (वैकल्पिक)','लॉग','वॉलेट में पर्याप्त राशि नहीं है। एडमिन से राशि जुड़वाएँ।','वैकल्पिक','वापस लें','टिप्पणी ज़रूरी है: साथ आए बाकी सदस्यों के नाम लिखें','राशि (₹)','जोड़े गए','बदले गए','हटाए गए','राशि','सदस्य'],
+  mr: ['ॲडमिन','पैसे दिले','बाकी','कुठून आले (गाव / ठिकाण)','प्रवासाचे साधन','प्रवास खर्च ₹','स्थिती','जतन करा','लागू नाही','ऑटो','खाजगी वाहन','बस','फोर्स','परतफेड रक्कम ₹','कोणी दिले','खर्च','शिल्लक','शुभ प्रभात','शुभ दुपार','शुभ संध्याकाळ','तुम्ही दिले','चिंचपाडा पासून अंतर (कि.मी.)','या परतफेडीत किती सदस्य आहेत?','शेरा','एकाने संपूर्ण गटासाठी घेतल्यास, इतर सदस्यांची नावे येथे लिहा','वॉलेट','दिलेली रक्कम','⚠ शिल्लक कमी आहे. ॲडमिनकडून आणखी रक्कम घ्या.','फक्त ॲडमिन बदल करू शकतो','काढा','काढण्याचे कारण?','रक्कम जोडा','जोडायची रक्कम (₹). परत घेण्यासाठी वजा चिन्ह लावा','टीप (ऐच्छिक)','लॉग','वॉलेटमध्ये पुरेशी रक्कम नाही. ॲडमिनकडून रक्कम जोडून घ्या.','ऐच्छिक','परत घ्या','शेरा आवश्यक आहे: सोबत आलेल्या इतर सदस्यांची नावे लिहा','रक्कम (₹)','जोडले','बदलले','काढले','रक्कम','सदस्य']
 };
 let me = store('fname'), page = 'list', rows = [], payee = null, finOk = false;
 
@@ -280,62 +306,155 @@ function view(name) {
   if (name === 'fin') loadFin();
 }
 
+let role = '', wallets = [], flog = [], members = 1;
+const isAdmin = () => role === 'admin';
+const rs = n => '₹' + Math.round(n * 100) / 100;
+const lowWallet = w => w.allocated <= 0 || w.balance <= Math.max(500, w.allocated * 0.2);
+
 async function loadFin(force) {
   try {
     const d = await call({ action: 'finsync', since: force ? '' : frev });
     if (d.error === 'pin' || d.error === 'role') { setFin(false); pin = ''; store('pin', ''); view('list'); $('login').showModal(); return; }
     if (d.error) throw new Error(d.error);
     if (d.me) { me = d.me; store('fname', me); }
-    if (d.rows) { rows = d.rows; frev = d.rev; drawFin(); }
+    if (d.role) role = d.role;
+    if (d.rows) { rows = d.rows; wallets = d.wallets || []; flog = d.log || []; frev = d.rev; }
+    drawFin();
   } catch (e) { $('status').textContent = '🔴 ' + t('offline'); }
 }
 
+function drawWallet(L) {
+  const mk = (tag, txt, cls) => { const e = document.createElement(tag); e.textContent = txt; if (cls) e.className = cls; return e; };
+  const line = w => L[26] + ' ' + rs(w.allocated) + ' | ' + L[1] + ' ' + rs(w.spent) + ' | ' + L[16] + ' ' + rs(w.balance);
+  const kids = [];
+  if (!isAdmin()) {
+    const w = wallets[0];
+    if (w) {
+      kids.push(mk('div', '👛 ' + L[25] + ': ' + line(w), 'wallet' + (lowWallet(w) ? ' low' : '')));
+      if (lowWallet(w)) kids.push(mk('div', L[27], 'lowmsg'));
+    }
+  } else {
+    wallets.forEach(w => {
+      const r = mk('div', '', 'wrow' + (lowWallet(w) ? ' low' : '')), b = mk('button', '➕ ' + L[31]);
+      b.onclick = () => addMoney(w.name);
+      r.append(mk('span', '👛 ' + w.name + ': ' + line(w)), b); kids.push(r);
+    });
+    const lb = mk('button', '📜 ' + L[34], 'full'); lb.onclick = showLog; kids.push(lb);
+  }
+  $('wal').replaceChildren(...kids);
+}
+
 function drawFin() {
-  const L = F[lang], sel = rows.filter(p => cat === 'all' || p.g === cat), due = sel.filter(p => p.status !== 'Not Applicable');
-  const charges = due.reduce((n, p) => n + p.cost, 0), paid = due.reduce((n, p) => n + p.paid, 0);
+  const L = F[lang], sel = rows.filter(p => cat === 'all' || p.g === cat), hr = new Date().getHours();
   $('tabFin').textContent = L[0];
-  const hr = new Date().getHours(), mine = rows.filter(p => me && p.paidBy === me);
-  $('hi').textContent = me ? '👋 ' + L[hr < 12 ? 17 : hr < 17 ? 18 : 19] + ', ' + me + ' | ' + L[20] + ' ₹' + mine.reduce((n, p) => n + p.paid, 0) + ' (' + mine.filter(p => p.paid > 0).length + ')' : '';
+  $('hi').textContent = me ? '👋 ' + L[hr < 12 ? 17 : hr < 17 ? 18 : 19] + ', ' + me + (isAdmin() ? ' (Admin)' : '') : '';
   $('lh').textContent = '🔒 ' + L[0] + ': ' + t('pin');
   $('fq').placeholder = '🔍 ' + t('search');
-  $('sum').textContent = (SHEET[cat] || t('all')) + ' | ' + sel.length + ' ' + t('done') + ' | ' + L[15] + ' ₹' + charges + ' | ' + L[1] + ' ₹' + paid + ' | ' + L[16] + ' ₹' + (charges - paid);
+  drawWallet(L);
+  $('sum').textContent = (SHEET[cat] || t('all')) + ' | ' + sel.length + ' ' + t('done') + ' | ' + L[1] + ' ' + rs(sel.reduce((n, p) => n + p.paid, 0)) + ' | 👥 ' + L[44] + ' ' + sel.filter(p => p.status === 'Reimbursed').reduce((n, p) => n + (p.members || 1), 0);
   const q = $('fq').value.trim().toLowerCase();
-  $('flist').replaceChildren(...rows.filter(p => (cat === 'all' || p.g === cat) && (' ' + p.name.toLowerCase()).includes(' ' + q)).map(p => {
+  $('flist').replaceChildren(...sel.filter(p => (' ' + p.name.toLowerCase()).includes(' ' + q)).map(p => {
     const b = document.createElement('button');
     b.className = 'card ' + p.g + (p.status === 'Reimbursed' ? ' done' : '');
-    b.textContent = p.name + ', ' + p.village + ' (' + SHEET[p.g] + ')' + (p.status ? '\n₹' + p.cost + ' → ₹' + p.paid + ' ' + p.status + (p.paidBy ? ' · ' + p.paidBy : '') + (p.km ? ' · ' + p.km + ' km' : '') : '');
+    b.textContent = p.name + ', ' + p.village + ' (' + SHEET[p.g] + ')' + (p.status ? '\n' + rs(p.paid) + ' · 👥' + (p.members || 1) + ' · ' + p.status + (p.paidBy ? ' · ' + p.paidBy : '') + (p.km ? ' · ' + p.km + ' km' : '') + (p.cost ? ' · 🚌' + rs(p.cost) : '') : '');
     b.onclick = () => openPay(p);
     return b;
   }));
 }
 
-function openPay(p) {
+let logF = 'all';
+const logKind = a => a === 'ALLOCATE' || a === 'WITHDRAW' ? 'MONEY' : a;
+function showLog() { logF = 'all'; drawLog(); $('logd').showModal(); }
+function drawLog() {
   const L = F[lang];
-  payee = p;
+  $('logh').textContent = '📜 ' + L[34];
+  $('logf').replaceChildren(...[['all', t('all')], ['ADD', L[40]], ['EDIT', L[41]], ['DELETE', L[42]], ['MONEY', L[43]]].map(([k, x]) => {
+    const b = document.createElement('button'); b.textContent = x; b.className = logF === k ? 'on' : '';
+    b.onclick = () => { logF = k; drawLog(); }; return b;
+  }));
+  $('logl').replaceChildren(...flog.filter(e => logF === 'all' || logKind(e.a) === logF).map(e => {
+    const d = document.createElement('div'), h = document.createElement('b');
+    d.className = logKind(e.a); h.textContent = e.a + ' · ' + e.who;
+    d.append(h, document.createTextNode(e.t + ' · ' + e.by + '\n' + e.d)); return d;
+  }));
+}
+$('logc').onclick = () => $('logd').close();
+
+let allocTo = '';
+function addMoney(name) {
+  const L = F[lang];
+  allocTo = name; $('ah').textContent = '👛 ' + name; $('aal').textContent = L[39]; $('anl').textContent = L[33];
+  $('aamt').value = ''; $('anote').value = '';
+  $('aadd').textContent = '➕ ' + L[31]; $('atake').textContent = '↩ ' + L[37];
+  $('alloc').showModal();
+}
+async function doAlloc(sign) {
+  const L = F[lang], amount = Number($('aamt').value);
+  if (!(amount > 0)) return $('aamt').focus();
+  $('aadd').disabled = $('atake').disabled = true;
+  try {
+    const d = await call({ action: 'allocate', to: allocTo, amount: sign * amount, note: $('anote').value.trim() });
+    if (!d.ok) throw new Error(d.error);
+    $('alloc').close(); await loadFin(true);
+  } catch (e) { alert(e.message === 'wallet' ? L[35] : t('fail')); }
+  $('aadd').disabled = $('atake').disabled = false;
+}
+$('aadd').onclick = () => doAlloc(1);
+$('atake').onclick = () => doAlloc(-1);
+$('aclose').onclick = () => $('alloc').close();
+
+function openPay(p) {
+  const L = F[lang], exists = !!p.status, locked = exists && !isAdmin();
+  payee = p; members = exists ? (p.members || 1) : Math.max(1, Math.min(50, 1 + (p.rel || 0)));
   $('pn').textContent = p.name;
   const opts = (el, head, list) => el.replaceChildren(new Option(head, ''), ...list.map(([v, x]) => new Option(x, v)));
   opts($('pmode'), L[4], [['Auto', L[9]], ['PvtVehicle', L[10]], ['Bus', L[11]], ['Force', L[12]]]);
   opts($('pstat'), L[6], [['Pending', L[2]], ['Reimbursed', L[1]], ['Not Applicable', L[8]]]);
-  $('pfrom').placeholder = L[3]; $('lf').textContent = '📍 ' + L[3]; $('lk').textContent = '🛣️ ' + L[21]; $('pkm').value = p.km || ''; $('lc').textContent = L[5]; $('lp').textContent = L[13]; $('pby').textContent = p.paidBy ? L[14] + ': ' + p.paidBy : ''; $('psave').textContent = L[7];
-  $('pfrom').value = p.from || p.village; $('pmode').value = p.mode;
-  $('pcost').value = p.cost || ''; $('ppaid').value = p.paid || ''; $('pstat').value = p.status;
+  $('lf').textContent = '📍 ' + L[3]; $('lk').textContent = '🛣️ ' + L[21]; $('lm').textContent = '👥 ' + L[22];
+  $('lp').textContent = '💵 ' + L[13]; $('lc').textContent = '🚌 ' + L[5] + ' (' + L[36] + ')'; $('lr').textContent = '📝 ' + L[23];
+  $('prem').placeholder = L[24];
+  $('pfrom').value = p.from || p.village; $('pkm').value = p.km || ''; $('pmode').value = p.mode;
+  $('ppaid').value = exists ? p.paid : ''; $('pcost').value = p.cost || ''; $('pstat').value = p.status; $('prem').value = p.remarks || '';
+  $('mnum').textContent = members;
+  $('pby').textContent = p.paidBy ? L[14] + ': ' + p.paidBy : '';
+  $('plock').textContent = locked ? '🔒 ' + L[28] : '';
+  ['pfrom', 'pkm', 'pmode', 'pcost', 'ppaid', 'pstat', 'prem', 'mminus', 'mplus'].forEach(id => $(id).disabled = locked);
+  $('psave').hidden = locked; $('psave').textContent = L[7];
+  $('pdel').hidden = !(exists && isAdmin()); $('pdel').textContent = '🗑️ ' + L[29];
   $('pay').showModal();
 }
 
+$('mminus').onclick = () => { members = Math.max(1, members - 1); $('mnum').textContent = members; };
+$('mplus').onclick = () => { members = Math.min(50, members + 1); $('mnum').textContent = members; };
+$('ppaid').oninput = () => { if (Number($('ppaid').value) > 0 && ['', 'Pending'].includes($('pstat').value)) $('pstat').value = 'Reimbursed'; };
+
 $('psave').onclick = async () => {
-  const body = { action: 'pay', id: payee.id, from: $('pfrom').value.trim(), mode: $('pmode').value, km: Number($('pkm').value), cost: Number($('pcost').value), paid: Number($('ppaid').value || 0), wasPaid: payee.paid, status: $('pstat').value, wasCost: payee.cost, wasStatus: payee.status };
-  if (!body.from || !body.mode || !body.status || $('pcost').value === '' || $('pkm').value === '') return alert([...F[lang].slice(3, 7), F[lang][21]].join(', '));
+  const L = F[lang];
+  const body = { action: 'pay', id: payee.id, from: $('pfrom').value.trim(), mode: $('pmode').value, km: Number($('pkm').value), members, remarks: $('prem').value.trim(),
+    cost: Number($('pcost').value || 0), paid: Number($('ppaid').value), status: $('pstat').value, wasCost: payee.cost, wasPaid: payee.paid, wasStatus: payee.status };
+  if (!body.from || !body.mode || !body.status || $('pkm').value === '' || $('ppaid').value === '') return alert([L[3], L[4], L[13], L[6], L[21]].join(', '));
+  if (members > 1 && !body.remarks) { alert(L[38]); return $('prem').focus(); }
   $('psave').disabled = true;
   try {
     const d = await call(body);
-    if (d.error === 'conflict') alert(t('conflict'));
-    else if (!d.ok) throw new Error(d.error);
-    $('pay').close();
-    await loadFin(true);
+    if (d.error === 'wallet') alert(L[35]);
+    else if (d.ok || d.error === 'conflict' || d.error === 'locked') {
+      if (!d.ok) alert(d.error === 'locked' ? L[28] : t('conflict'));
+      $('pay').close(); await loadFin(true);
+    } else throw new Error(d.error);
   } catch (e) { alert(t('fail')); }
   $('psave').disabled = false;
 };
-$('ppaid').oninput = () => { if (Number($('ppaid').value) > 0 && ['', 'Pending'].includes($('pstat').value)) $('pstat').value = 'Reimbursed'; };
+
+$('pdel').onclick = async () => {
+  const reason = prompt(F[lang][30]);
+  if (!reason || !reason.trim()) return;
+  try {
+    const d = await call({ action: 'delete', id: payee.id, reason: reason.trim() });
+    if (!d.ok) throw new Error(d.error);
+    $('pay').close(); await loadFin(true);
+  } catch (e) { alert(t('fail')); }
+};
 $('pclose').onclick = () => $('pay').close();
 $('fq').oninput = drawFin;
 $('lang').addEventListener('change', () => drawFin());
@@ -393,7 +512,7 @@ $('enter').onclick = async () => {
   try {
     const d = await call({ action: 'login' });
     if (!d.ok) { pin = ''; alert(t('badpin')); }
-    else { me = d.name || ''; store('fname', me); store('pin', pin); setFin(true); $('login').close(); $('pin').value = ''; view('fin'); }
+    else { me = d.name || ''; role = d.role || ''; store('fname', me); store('pin', pin); setFin(true); $('login').close(); $('pin').value = ''; view('fin'); }
   } catch (e) { pin = ''; alert(t('fail')); }
   $('enter').disabled = false;
 };
